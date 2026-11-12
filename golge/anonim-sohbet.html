@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gölge – anonim sohbet</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5fa;--surface:#fff;--ink:#181a2b;--mute:#8b8fa6;--line:#eceef5;--acc:#6b7bff;--acc-ink:#fff;--in:#eef0f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1017;--surface:#161923;--ink:#eceef8;--mute:#8e93ab;--line:#232736;--acc:#7f8cff;--acc-ink:#0b0d1a;--in:#1f2331;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1017;--surface:#161923;--ink:#eceef8;--mute:#8e93ab;--line:#232736;--acc:#7f8cff;--acc-ink:#0b0d1a;--in:#1f2331;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--surface);box-shadow:0 0 48px rgba(130,110,180,.10)}
+header{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;flex:none}
+header h1{font-size:20px;font-weight:600;letter-spacing:-.02em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.av{width:44px;height:44px;border-radius:16px;background-image:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,0));display:grid;place-items:center;font-weight:600;color:#fff;flex:none;font-size:15px}
+.av.lg{width:96px;height:96px;border-radius:32px;font-size:34px}
+.search{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:16px;padding:0 14px;height:44px;flex:1;max-width:210px;margin-left:auto}
+.search input{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;width:100%;outline-offset:6px}
+.search svg{flex:none;color:var(--mute)}
+main{flex:1;overflow-y:auto;padding:6px 10px}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:22px;margin:2px 0}
+.row:hover{background:var(--bg)}
+.row .t{flex:1;min-width:0}
+.row b{display:block;font-weight:600}
+.row small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row time{font-size:12px;color:var(--mute);align-self:flex-start;padding-top:4px}
+.empty{padding:40px 24px;text-align:center;color:var(--mute)}
+.msgs{display:flex;flex-direction:column;gap:6px;padding:16px}
+.m{max-width:78%;padding:10px 15px;border-radius:22px;background:var(--in);overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 65%,#b36bff));color:var(--acc-ink);border-bottom-right-radius:6px}
+.m.in{align-self:flex-start;border-bottom-left-radius:6px}
+form.send{display:flex;gap:8px;padding:10px 14px 14px;flex:none}
+form.send input{flex:1;height:44px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;font:inherit}
+.btn{background:var(--acc);color:var(--acc-ink);border-radius:16px;padding:0 20px;height:44px;font-weight:600}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.back{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.back:hover{background:var(--bg)}
+.prof{padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.prof label{align-self:stretch;font-size:13px;color:var(--mute);display:block}
+.prof input[type=text]{display:block;width:100%;margin-top:6px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sw button{width:32px;height:32px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.note{font-size:13px;color:var(--mute);text-align:center;max-width:36ch}
+.av{position:relative}.av.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#2cc5a8;border:2px solid var(--surface)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var COLORS=["#6b7bff","#ff7aa8","#2cc5a8","#ffa94d","#4fa3ff","#a678ff"];
+var S={me:null,users:[],msgs:{},cur:null,q:"",ws:null};
+var app=document.getElementById("app");
+var SEARCH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+var BACK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>';
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ini(n){return esc(n.split(" ").map(function(w){return w[0]}).join("").slice(0,2))}
+function av(n,c,cls){return '<span class="av '+(cls||"")+'" style="background-color:'+c+'">'+ini(n)+'</span>'}
+function hm(ts){var d=new Date(ts*1000);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function view(){return location.hash.slice(1)||"dm"}
+function others(){return S.users.filter(function(u){return u.id!==S.me.id})}
+function saveMe(){try{localStorage.setItem("golge4",JSON.stringify(S.me))}catch(e){}}
+
+/* --- Sunucu ile konuşan kısım --- */
+function api(path,opt){return fetch(path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+
+function refreshUsers(){
+ return api("/api/users").then(function(u){S.users=u;if(S.me&&view()==="dm")drawList()}).catch(function(){})
+}
+
+function connect(){
+ var proto=location.protocol==="https:"?"wss://":"ws://";
+ var ws=new WebSocket(proto+location.host+"/ws/"+S.me.id);
+ S.ws=ws;
+ ws.onmessage=function(e){
+  var m=JSON.parse(e.data);if(m.error)return;
+  var other=m.from===S.me.id?m.to:m.from;
+  (S.msgs[other]=S.msgs[other]||[]).push(m);
+  if(view()==="chat"&&S.cur===other)drawMsgs();
+  else if(view()==="dm")drawList();
+  if(!S.users.some(function(u){return u.id===other}))refreshUsers();
+ };
+ ws.onclose=function(ev){
+  if(S.ws!==ws)return;
+  if(ev.code===4401){boot();return}   /* sunucu bu kimliği tanımıyor: yenisini al */
+  setTimeout(connect,2000);
+ };
+}
+
+async function boot(){
+ try{
+  try{S.me=JSON.parse(localStorage.getItem("golge4")||"null")}catch(e){S.me=null}
+  var list=await api("/api/users");S.users=list;
+  if(!S.me||!list.some(function(u){return u.id===S.me.id})){
+   S.me=await api("/api/identity",{method:"POST"});saveMe();
+  }
+  connect();render();
+  setInterval(refreshUsers,4000);
+ }catch(e){
+  app.innerHTML='<p class="empty">Sunucuya bağlanılamadı. Siyah pencerede sunucunun çalıştığından emin ol, sonra sayfayı yenile.</p>';
+ }
+}
+
+/* --- Sayfa 1: Mesajlar --- */
+function dm(){
+ app.innerHTML='<header><button id="pf" aria-label="Profilim">'+av(S.me.name,S.me.color)+'</button><h1>Mesajlar</h1>'+
+ '<label class="search">'+SEARCH+'<input id="q" type="search" placeholder="Kişi ara" value="'+esc(S.q)+'" aria-label="Kişi ara"></label></header><main id="mn"></main>';
+ document.getElementById("pf").onclick=function(){go("profile")};
+ var q=document.getElementById("q");
+ q.oninput=function(){S.q=q.value;drawList()};
+ document.getElementById("mn").onclick=function(e){var r=e.target.closest(".row");if(r){S.cur=r.dataset.id;go("chat")}};
+ drawList();
+ refreshUsers();
+}
+function drawList(){
+ var mn=document.getElementById("mn");if(!mn)return;
+ var l=others().filter(function(u){return u.name.toLowerCase().indexOf(S.q.toLowerCase())>-1});
+ mn.innerHTML=l.length?l.map(function(u){
+  var h=S.msgs[u.id]||[],x=h[h.length-1];
+  return '<button class="row" data-id="'+u.id+'">'+av(u.name,u.color,u.online?"on":"")+
+   '<span class="t"><b>'+esc(u.name)+'</b><small>'+(x?(x.from===S.me.id?"Sen: ":"")+esc(x.text):(u.online?"Çevrimiçi":"Çevrimdışı"))+'</small></span>'+
+   (x?'<time>'+hm(x.ts)+'</time>':'')+'</button>'}).join(""):
+  '<p class="empty">'+(S.q?'“'+esc(S.q)+'” adında kimse yok.':'Henüz kimse yok. Bu adresi başka bir sekmede aç, yeni bir anonim kimlik gelecek.')+'</p>';
+}
+
+/* --- Sayfa 2: Sohbet --- */
+function chat(){
+ var u=S.users.filter(function(x){return x.id===S.cur})[0];
+ if(!u)return go("dm");
+ app.innerHTML='<header><button class="back" id="bk" aria-label="Geri">'+BACK+'</button>'+av(u.name,u.color,u.online?"on":"")+'<h1>'+esc(u.name)+'</h1></header>'+
+ '<main id="mn"><div class="msgs" id="ms"></div></main>'+
+ '<form class="send" id="fm"><input id="tx" autocomplete="off" placeholder="Mesaj yaz" aria-label="Mesaj"><button class="btn" type="submit">Gönder</button></form>';
+ document.getElementById("bk").onclick=function(){go("dm")};
+ document.getElementById("fm").onsubmit=function(e){
+  e.preventDefault();
+  var t=document.getElementById("tx"),v=t.value.trim();
+  if(!v||!S.ws||S.ws.readyState!==1)return;
+  S.ws.send(JSON.stringify({to:S.cur,text:v}));   /* sunucuya gönder */
+  t.value="";
+ };
+ drawMsgs();
+ api("/api/history/"+S.me.id+"/"+S.cur).then(function(h){S.msgs[S.cur]=h;drawMsgs()}).catch(function(){});
+}
+function drawMsgs(){
+ var ms=document.getElementById("ms"),mn=document.getElementById("mn");if(!ms)return;
+ ms.innerHTML=(S.msgs[S.cur]||[]).map(function(m){return '<div class="m '+(m.from===S.me.id?"me":"in")+'">'+esc(m.text)+'</div>'}).join("");
+ mn.scrollTop=mn.scrollHeight;
+}
+
+/* --- Sayfa 3: Profil --- */
+function updateMe(ch){
+ var body={name:ch.name!==undefined?ch.name:S.me.name,color:ch.color||S.me.color};
+ api("/api/identity/"+S.me.id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(function(u){S.me=u;saveMe();profile()}).catch(function(){});
+}
+function profile(){
+ app.innerHTML='<header><button class="back" id="bk" aria-label="Geri">'+BACK+'</button><h1>Profilim</h1></header><main><div class="prof">'+
+ av(S.me.name,S.me.color,"lg")+
+ '<label>Takma ad<input type="text" id="nm" maxlength="24" value="'+esc(S.me.name)+'"></label>'+
+ '<div class="sw" role="group" aria-label="Renk">'+COLORS.map(function(c){return '<button data-c="'+c+'" style="background:'+c+'" aria-label="Renk '+c+'" aria-pressed="'+(c===S.me.color)+'"></button>'}).join("")+'</div>'+
+ '<button class="btn ghost" id="rn">Yeni kimlik üret</button>'+
+ '<p class="note">Gerçek adın, e-postan ya da numaran yok. Yalnızca rastgele bir takma adın var.</p></div></main>';
+ document.getElementById("bk").onclick=function(){go("dm")};
+ document.getElementById("nm").onchange=function(e){updateMe({name:e.target.value})};
+ document.querySelector(".sw").onclick=function(e){var b=e.target.closest("button");if(b)updateMe({color:b.dataset.c})};
+ document.getElementById("rn").onclick=function(){
+  api("/api/identity",{method:"POST"}).then(function(u){
+   var old=S.ws;S.ws=null;if(old)old.close();
+   S.me=u;S.msgs={};saveMe();connect();refreshUsers();profile();
+  }).catch(function(){});
+ };
+}
+
+/* --- Sayfalar arası geçiş --- */
+var V={dm:dm,chat:chat,profile:profile};
+function go(v){if(location.hash==="#"+v)render();else location.hash=v}
+function render(){
+ if(!S.me)return;
+ var v=view();
+ if(!V[v]||(v==="chat"&&!S.cur))v="dm";
+ if(v!=="dm")S.q="";
+ V[v]();
+}
+window.addEventListener("hashchange",render);
+boot();
+</script>
+</body>
+</html>
